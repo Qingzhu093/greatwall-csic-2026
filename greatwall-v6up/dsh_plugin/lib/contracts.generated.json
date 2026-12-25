@@ -1,0 +1,156 @@
+{
+  "schema_version": "0.4.3",
+  "tool_count": 42,
+  "canonical_roles": [
+    "gw_chief",
+    "works_engineer",
+    "explorer",
+    "lineage_companion",
+    "external_surveyor",
+    "library_chronicler",
+    "library_verifier",
+    "conference_chair"
+  ],
+  "role_mcp_tools": {
+    "gw_chief": [
+      "chief_get_overview_snapshot",
+      "chief_trace_entity",
+      "chief_read",
+      "chief_operate",
+      "chief_send_branch_note",
+      "chief_seed_branch",
+      "chief_preview_impact",
+      "chief_propose_control_action",
+      "request_topic_survey"
+    ],
+    "works_engineer": [
+      "get_works_engineering_queue",
+      "register_question_instrument",
+      "upgrade_instrument_with_calibration",
+      "recompute_stage_b_only",
+      "resolve_works_ticket"
+    ],
+    "explorer": [
+      "run_isolated_eval",
+      "submit_holiday_bet",
+      "get_library_overview",
+      "get_library_entry",
+      "request_literature_survey",
+      "request_topic_survey",
+      "pull_lineage",
+      "handback_to_chief",
+      "submit_conference_statement",
+      "read_conference_posts",
+      "submit_works_ticket"
+    ],
+    "lineage_companion": [
+      "get_library_overview",
+      "get_library_entry",
+      "request_literature_survey",
+      "request_topic_survey",
+      "pull_lineage",
+      "get_companion_context",
+      "save_spawn_guidance",
+      "record_reflection_and_unlock_pull",
+      "submit_node_handoff",
+      "submit_works_ticket"
+    ],
+    "external_surveyor": [
+      "get_survey_requests",
+      "query_academic_sources",
+      "publish_external_literature_card",
+      "submit_works_ticket"
+    ],
+    "library_chronicler": [
+      "get_chronicler_snapshot",
+      "read_chronicler_items",
+      "publish_topic_survey",
+      "export_stage3_final_delivery",
+      "read_conference_posts",
+      "submit_works_ticket"
+    ],
+    "library_verifier": [
+      "get_library_overview",
+      "get_library_entry",
+      "get_triage_manuscript_and_peers",
+      "submit_stage1_triage_decision",
+      "get_blind_verify_sandbox",
+      "submit_stage2_verify_verdict",
+      "submit_works_ticket"
+    ],
+    "conference_chair": [
+      "get_library_overview",
+      "get_library_entry",
+      "request_literature_survey",
+      "request_topic_survey",
+      "pull_lineage",
+      "submit_conference_statement",
+      "get_conference_dossier",
+      "read_conference_posts",
+      "moderate_conference_round",
+      "submit_conference_verdict",
+      "submit_works_ticket"
+    ]
+  },
+  "readonly_blocked_mcp_tools": [
+    "chief_operate",
+    "chief_propose_control_action",
+    "chief_seed_branch",
+    "chief_send_branch_note",
+    "export_stage3_final_delivery",
+    "handback_to_chief",
+    "moderate_conference_round",
+    "publish_external_literature_card",
+    "publish_topic_survey",
+    "recompute_stage_b_only",
+    "record_reflection_and_unlock_pull",
+    "register_question_instrument",
+    "request_literature_survey",
+    "request_topic_survey",
+    "resolve_works_ticket",
+    "run_isolated_eval",
+    "save_spawn_guidance",
+    "submit_conference_statement",
+    "submit_conference_verdict",
+    "submit_holiday_bet",
+    "submit_node_handoff",
+    "submit_stage1_triage_decision",
+    "submit_stage2_verify_verdict",
+    "submit_works_ticket",
+    "upgrade_instrument_with_calibration"
+  ],
+  "long_running_mcp_tools": [
+    "export_stage3_final_delivery",
+    "query_academic_sources",
+    "recompute_stage_b_only",
+    "register_question_instrument",
+    "resolve_works_ticket",
+    "run_isolated_eval",
+    "upgrade_instrument_with_calibration"
+  ],
+  "turn_concluding_tools": [
+    "export_stage3_final_delivery",
+    "moderate_conference_round",
+    "publish_topic_survey",
+    "record_reflection_and_unlock_pull",
+    "save_spawn_guidance",
+    "submit_conference_statement",
+    "submit_conference_verdict",
+    "submit_node_handoff",
+    "submit_stage1_triage_decision",
+    "submit_stage2_verify_verdict"
+  ],
+  "error_codes": [
+    "ERR_AUTH",
+    "ERR_CONFLICT",
+    "ERR_EXECUTION",
+    "ERR_INVALID_INPUT",
+    "ERR_INVARIANT",
+    "ERR_LOCKED",
+    "ERR_NOT_FOUND",
+    "ERR_STALE_EPOCH",
+    "ERR_STORAGE",
+    "HUMAN_STOP_NOT_RECORDED",
+    "MISSING_MODEL_BINDING"
+  ]
+}

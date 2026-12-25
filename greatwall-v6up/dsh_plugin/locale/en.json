@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "title": "GreatWall Research Collective (V6-Up v0.4.0)",
+    "description": "DSH 0.2.2-rc.5 external orchestrator plugin for long-horizon autonomous scientific discovery with dual-sandbox isolation, 46 narrow SQLite tools, node micro-repos, pure 3-shelf library, 4-outlet blind review, NGT conferences, and 62% Night-Science holiday."
+  },
+  "config": {
+    "corePythonRoot": "Core Python Root (optional)",
+    "pythonBin": "Python Executable Path (optional)",
+    "dataDir": "Persistent Data Directory (optional)",
+    "requestTimeoutMs": "Default RPC Timeout (ms)",
+    "longToolTimeoutMs": "Long Evaluation & Export Timeout (ms)",
+    "chiefAnchorHardCapChars": "Chief Pinned Anchor Hard Cap (chars, default 2400)",
+    "maxEffectiveContextWindow": "Max Effective Context Window per Shift (tokens, default 360000)",
+    "contextHolidayPct": "Night-Science Holiday Watermark (0.42–0.72, default 0.62)",
+    "contextHandoffPct": "HANDOFF_SEAL Watermark (0.65–0.92, default 0.85)",
+    "defaultAgentOptions": "Default Sub-Agent Model Options (optional)"
+  }
+}

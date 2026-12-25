@@ -1,0 +1,697 @@
+"""GreatWall Agent 治理、外藏学术采编、知识测绘与科研仪器科窄工具契约。"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .db_schema import ALLOWED_AUTHORITY_LEVELS, ALLOWED_INSTRUMENT_ROLES, ALLOWED_TOOL_KINDS
+from .tool_specs_common import _ARRANGEMENT_SCHEMA, _CHIEF_OPERATIONS, _schema, _spec
+
+GOVERNANCE_TOOL_SPECS: tuple[dict[str, Any], ...] = (
+    # ========================================================================
+    # 1. gw_chief（内核 8 个窄工具）
+    # ========================================================================
+    _spec(
+        name="chief_get_overview_snapshot",
+        roles="gw_chief",
+        access="read",
+        description="[gw_chief] 轻量全局总览：返回自主档位、各子题状态、学派演化森林（含可逆休耕 k=0 与按需退修短槽）、待确认提案与活跃研讨会。",
+        input_schema=_schema({"question_id": {"type": "string", "default": "ALL"}}, []),
+    ),
+    _spec(
+        name="chief_trace_entity",
+        roles="gw_chief",
+        access="read",
+        description="[gw_chief] 沿外键关系链下钻查账（question / family / node / review / entry / conference / proposal / gap / obs）。",
+        input_schema=_schema(
+            {
+                "entity_type": {"type": "string"},
+                "entity_id": {"type": "string"},
+            },
+            ["entity_type", "entity_id"],
+        ),
+    ),
+    _spec(
+        name="chief_read",
+        roles="gw_chief",
+        access="read",
+        description="[gw_chief] 按 UTF-16 游标分页只读任意单对象（契约、独立专题综述 survey/<SURVEY-ID>、节点微仓库 node/<id>/(readme|summary|transcript)、胶囊、仪器手册、公报、回执等）。",
+        input_schema=_schema(
+            {
+                "resource": {"type": "string"},
+                "offset": {"type": "integer", "default": 0},
+                "limit": {"type": "integer", "default": 4000},
+            },
+            ["resource"],
+        ),
+    ),
+    _spec(
+        name="chief_operate",
+        roles="gw_chief",
+        access="write",
+        needs_workspace_root=True,
+        description="[gw_chief] 人类当面授权或转办授权下执行立项、调槽（含 k=0 休耕）、剪枝、插前沿、跨树合体、议程覆写、批复公报与救济。",
+        input_schema=_schema(
+            {
+                "operation": {"type": "string", "enum": _CHIEF_OPERATIONS},
+                "arrangement": {**_ARRANGEMENT_SCHEMA, "type": ["object", "null"]},
+                "arrangements": {"type": ["array", "null"], "items": _ARRANGEMENT_SCHEMA},
+                "node_action": {
+                    "type": ["object", "null"],
+                    "properties": {
+                        "node_ids": {"type": "array", "items": {"type": "string"}},
+                        "mode": {"type": "string", "enum": ["retire", "hibernate", "pause_takeover", "resume", "early_handoff", "reactivate"]},
+                        "archive_family": {"type": "boolean"},
+                        "reason": {"type": "string"},
+                    },
+                    "required": ["node_ids", "mode"],
+                },
+                "handback_id": {"type": ["string", "null"]},
+                "details": {
+                    "type": ["object", "null"],
+                    "properties": {
+                        "arrangement_id": {"type": "string"},
+                        "family_id": {"type": "string"},
+                        "mode": {
+                            "type": "string",
+                            "enum": [
+                                "set_slots",
+                                "set_mandate",
+                                "archive",
+                                "reactivate",
+                                "unlock_subproblem",
+                                "trigger_composite_audit",
+                                "manage_lemma_gap",
+                            ],
+                            "description": "family_manage 子模式（set_slots|set_mandate|archive|reactivate）或 subproblem_govern 子模式。",
+                        },
+                        "slot_quota": {"type": "integer"},
+                        "mandate_md": {"type": "string"},
+                        "salvage_audit": {"type": "boolean"},
+                        "node_id": {"type": "string"},
+                        "cancel_gap_ids": {"type": "array", "items": {"type": "string"}},
+                        "lead_kind": {"type": "string"},
+                        "anchor_node_id": {"type": ["string", "null"]},
+                        "secondary_node_ids": {"type": "array", "items": {"type": "string"}},
+                        "clean_slate": {"type": "boolean"},
+                        "goal_md": {"type": "string"},
+                        "spawn_immediately": {"type": "boolean"},
+                        "primary_node_id": {"type": "string"},
+                        "secondary_node_id": {"type": "string"},
+                        "synthesis_goal_md": {"type": "string"},
+                        "conference_id": {"type": "string"},
+                        "human_agenda_md": {"type": "string"},
+                        "post_to_board": {"type": "boolean"},
+                        "replace_existing": {"type": "boolean"},
+                        "proposal_id": {"type": "string"},
+                        "overrides": {
+                            "type": ["object", "null"],
+                            "properties": {
+                                "drop_action_indices": {"type": "array", "items": {"type": "integer"}},
+                                "patch_actions": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "index": {"type": "integer"},
+                                            "type": {"type": "string"},
+                                            "family_id": {"type": "string"},
+                                            "slot_quota": {"type": "integer"},
+                                            "node_id": {"type": "string"},
+                                            "goal_md": {"type": "string"},
+                                            "priority": {"type": "integer"},
+                                            "reason": {"type": "string"},
+                                        },
+                                        "additionalProperties": True,
+                                    },
+                                },
+                                "extra_tree_mandates": {
+                                    "type": "object",
+                                    "additionalProperties": {"type": "string"},
+                                    "description": "按 family_id 映射追加的战略委任状文本。",
+                                },
+                                "extra_communique_note_md": {"type": "string"},
+                            },
+                        },
+                        "question_id": {"type": "string"},
+                        "question_goals_by_id": {
+                            "type": "object",
+                            "additionalProperties": {"type": "string"},
+                            "description": "按子题 ID 映射的单子题独立完整目标与完成判据 Markdown。",
+                        },
+                        "sub_op": {"type": "string"},
+                        "composite_entry_ids": {"type": "array", "items": {"type": "string"}},
+                        "gap_action": {"type": "string"},
+                        "gap_id": {"type": "string"},
+                        "formal_statement_md": {"type": "string"},
+                        "verification_spec_md": {"type": "string"},
+                        "remedy_kind": {"type": "string"},
+                        "review_id": {"type": "string"},
+                        "source_node_id": {"type": "string"},
+                        "chief_audit_focus_md": {"type": "string"},
+                        "ticket_type": {"type": "string"},
+                        "ticket_id": {"type": "string"},
+                        "instrument_id": {"type": "string"},
+                        "description": {"type": "string"},
+                        "topic_query": {"type": "string"},
+                        "reason": {"type": "string"},
+                        "note_id": {"type": "string"},
+                        "content_md": {"type": "string"},
+                        "summary_md": {"type": "string"},
+                        "goal_and_completion_md": {"type": "string"},
+                        "subquestions": {"type": "array", "items": {"type": "string"}},
+                        "question_order": {"type": "array", "items": {"type": "string"}},
+                        "seed_families": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "question_id": {"type": "string"},
+                                    "family_id": {"type": "string"},
+                                    "mechanism_signature": {"type": "string"},
+                                    "orthogonal_contrast": {"type": "string"},
+                                    "slot_quota": {"type": "integer"},
+                                    "seed_goal_md": {"type": "string"},
+                                    "initial_lead_goal_md": {"type": "string"},
+                                },
+                                "additionalProperties": True,
+                            },
+                        },
+                        "initial_instruments": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "instrument_id": {"type": "string"},
+                                    "question_id": {"type": "string"},
+                                    "instrument_role": {"type": "string", "enum": ["", *sorted(ALLOWED_INSTRUMENT_ROLES)]},
+                                    "tool_kind": {"type": "string", "enum": ["", *sorted(ALLOWED_TOOL_KINDS)]},
+                                    "instrument_rel_path": {"type": "string"},
+                                    "authority_level": {"type": "string", "enum": sorted(ALLOWED_AUTHORITY_LEVELS)},
+                                    "description": {"type": "string"},
+                                },
+                                "additionalProperties": True,
+                            },
+                        },
+                        "autonomy_mode": {"type": "string"},
+                        "max_concurrent_workers": {"type": "integer"},
+                        "max_revise_per_family": {"type": "integer"},
+                        "human_reserve_slots": {"type": "integer"},
+                        "total_budget": {
+                            "type": "object",
+                            "properties": {
+                                "token_budget": {"type": "integer"},
+                                "question_token_budget": {"type": "integer"},
+                                "max_waves": {"type": "integer"},
+                                "wall_clock_sec": {"type": "integer"},
+                            },
+                            "additionalProperties": True,
+                        },
+                        "model_routing_policy": {
+                            "type": "object",
+                            "properties": {
+                                "enabled": {"type": "boolean"},
+                                "default_strategy": {"type": "string"},
+                                "seed": {"type": "string"},
+                                "model_pool": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {"type": "string"},
+                                            "provider": {"type": "string"},
+                                            "harness": {"type": "string"},
+                                            "model": {"type": "string"},
+                                            "weight": {"type": "number"},
+                                            "physical_window": {"type": "integer"},
+                                            "reasoning_effort": {"type": "string"},
+                                            "tags": {"type": "array", "items": {"type": "string"}},
+                                            "enabled": {"type": "boolean"},
+                                        },
+                                        "additionalProperties": True,
+                                    },
+                                },
+                                "role_policies": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object",
+                                        "additionalProperties": True,
+                                    },
+                                },
+                                "window_safety": {
+                                    "type": "object",
+                                    "properties": {
+                                        "default_cap_tokens": {"type": "integer"},
+                                        "min_handoff_reserve_tokens": {"type": "integer"},
+                                    },
+                                    "additionalProperties": True,
+                                },
+                            },
+                            "additionalProperties": True,
+                        },
+                        "delivery_spec_md": {"type": "string"},
+                        "shared_inputs_rel_paths": {"type": "array", "items": {"type": "string"}},
+                    },
+                },
+            },
+            ["operation"],
+        ),
+    ),
+    _spec(
+        name="chief_send_branch_note",
+        roles="gw_chief",
+        access="write",
+        description="[gw_chief] 经人类授权投递导师便签：传 node_id 定点投递单节点，或传 family_id 整树广播并可选更新学派战略委任状。",
+        input_schema=_schema(
+            {
+                "note_md": {"type": "string"},
+                "node_id": {"type": "string", "default": ""},
+                "family_id": {"type": "string", "default": ""},
+                "update_tree_mandate": {"type": "boolean", "default": False},
+            },
+            ["note_md"],
+        ),
+    ),
+    _spec(
+        name="chief_seed_branch",
+        roles="gw_chief",
+        access="write",
+        needs_workspace_root=True,
+        description="[gw_chief] 经人类授权按研究蓝图新建正交学派树（或向指定树注入高优前沿）并动用预备队槽位立即启动首节点。",
+        input_schema=_schema(
+            {
+                "question_id": {"type": "string"},
+                "family_signature": {"type": "string"},
+                "blueprint_md": {"type": "string"},
+                "orthogonal_contrast": {"type": "string"},
+                "slot_quota": {"type": "integer", "default": 1},
+                "target_family_id": {"type": "string", "default": ""},
+            },
+            ["question_id", "family_signature", "blueprint_md", "orthogonal_contrast"],
+        ),
+    ),
+    _spec(
+        name="chief_preview_impact",
+        roles="gw_chief",
+        access="read",
+        description="[gw_chief] 零副作用推测预演：只读测算改题影响面、排雷查重、运行安排或公报调整受影响学派树与分支清单。",
+        input_schema=_schema(
+            {
+                "preview_kind": {"type": "string", "enum": ["run_arrangement", "ruling_amendment", "avoidance_check", "wave_verdict", "subproblem_budget"]},
+                "arrangement": {**_ARRANGEMENT_SCHEMA, "type": ["object", "null"]},
+                "question_id": {"type": "string", "default": "ALL"},
+                "query_text": {"type": "string", "default": ""},
+                "target_id": {"type": ["string", "null"], "default": None},
+            },
+            ["preview_kind"],
+        ),
+    ),
+    _spec(
+        name="chief_propose_control_action",
+        roles="gw_chief",
+        access="write",
+        description="[gw_chief] 将人类意图整理为正式审批确认单写入 control_proposals 等待人类确认。",
+        input_schema=_schema(
+            {
+                "action_type": {"type": "string", "enum": ["AMEND_RULING_DRAFT", "AUTHORIZE_PARTIAL_DELIVERY", "ADVANCE_EPOCH", "APPROVE_WAVE_VERDICT"]},
+                "target_id": {"type": "string"},
+                "payload": {
+                    "type": "object",
+                    "default": {},
+                    "properties": {
+                        "executive_diff_md": {"type": "string"},
+                        "goal_and_completion_md": {"type": "string"},
+                        "conference_id": {"type": "string"},
+                        "question_id": {"type": "string"},
+                        "delivery_mode": {"type": "string"},
+                        "summary_md": {"type": "string"},
+                    },
+                    "additionalProperties": True,
+                },
+                "rationale_md": {"type": "string"},
+                "human_action_question": {"type": "string", "default": ""},
+            },
+            ["action_type", "target_id", "rationale_md"],
+        ),
+    ),
+    # ========================================================================
+    # 2. external_surveyor（3 个：专用结构化学术检索引擎，物理零院内泄露）
+    # ========================================================================
+    _spec(
+        name="get_survey_requests",
+        roles="external_surveyor",
+        access="read",
+        description="[external_surveyor] 仅返回脱敏外部文献查新单（含 deepen_ref_id 定向深化单）与已有外藏 [R###] 一句话目录。",
+        input_schema=_schema({"question_id": {"type": "string", "default": "ALL"}}, ["question_id"]),
+    ),
+    _spec(
+        name="query_academic_sources",
+        roles="external_surveyor",
+        access="read",
+        long_running=True,
+        description="[external_surveyor] 受控学术文献检索与开放全文提取引擎：直连 OpenAlex / arXiv / Crossref / Wikipedia，零本地文件访问。",
+        input_schema=_schema(
+            {
+                "query": {"type": "string", "default": ""},
+                "sources": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": ["openalex", "arxiv", "crossref", "wikipedia"]},
+                    "default": ["openalex", "arxiv", "crossref"],
+                },
+                "arxiv_id": {"type": "string", "default": ""},
+                "wikipedia_title": {"type": "string", "default": ""},
+                "oa_url": {"type": "string", "default": ""},
+                "max_results": {"type": "integer", "default": 8},
+            },
+            [],
+        ),
+    ),
+    _spec(
+        name="publish_external_literature_card",
+        roles="external_surveyor",
+        access="write",
+        description="[external_surveyor] 发布单卡单权威来源文献卡 [R###]（忠实摘录原著定理与前提）或提交无解结案报告。",
+        input_schema=_schema(
+            {
+                "outcome": {
+                    "type": "string",
+                    "enum": ["CARD_PUBLISHED", "UNAVAILABLE_REPORT"],
+                    "default": "CARD_PUBLISHED",
+                    "description": "结案类型：CARD_PUBLISHED 或 UNAVAILABLE_REPORT",
+                },
+                "ref_id": {"type": ["string", "null"], "default": None},
+                "question_id": {"type": "string"},
+                "title": {"type": ["string", "null"], "default": None},
+                "abstract_md": {"type": ["string", "null"], "default": None},
+                "exact_preconditions_md": {"type": ["string", "null"], "default": None},
+                "formulas_or_operators_md": {"type": ["string", "null"], "default": None},
+                "read_depth": {
+                    "type": ["string", "null"],
+                    "enum": ["abstract_only", "full_text", "specified_sections", None],
+                    "default": None,
+                    "description": "阅读深度枚举：abstract_only | full_text | specified_sections",
+                },
+                "support_scope": {
+                    "type": ["string", "null"],
+                    "enum": [
+                        "BACKGROUND_REFERENCE",
+                        "CONDITIONALLY_VERIFIED",
+                        "DIRECT_PROOF_OR_EXACT_MEASUREMENT",
+                        "HEURISTIC_CORRELATION",
+                        "NEGATIVE_REFUTATION",
+                        None,
+                    ],
+                    "default": None,
+                    "description": "支撑范围枚举：BACKGROUND_REFERENCE | CONDITIONALLY_VERIFIED | DIRECT_PROOF_OR_EXACT_MEASUREMENT | HEURISTIC_CORRELATION | NEGATIVE_REFUTATION",
+                },
+                "source_citation": {"type": ["string", "null"], "default": None},
+                "fulfilled_request_ids": {"type": ["array", "null"], "items": {"type": "string"}, "default": None},
+                "unavailable_reason_md": {"type": ["string", "null"], "default": None},
+            },
+            ["question_id"],
+        ),
+    ),
+    # ========================================================================
+    # 3. library_chronicler · 定期增量《领域知识综述》与 Stage 3 终稿（4 个）
+    # ========================================================================
+    _spec(
+        name="get_chronicler_snapshot",
+        roles="library_chronicler",
+        access="read",
+        description="[library_chronicler] 只读拉取子题轻量无截断快照（完整保留 question_goal_md）：含专题综述目录、本波新增、全量索引、外藏 [R###] 覆盖度矩阵与逻辑依赖边。",
+        input_schema=_schema(
+            {
+                "question_id": {"type": "string", "default": "ALL"},
+                "conference_id": {"type": ["string", "null"], "default": None},
+            },
+            ["question_id"],
+        ),
+    ),
+    _spec(
+        name="read_chronicler_items",
+        roles="library_chronicler",
+        access="read",
+        description="[library_chronicler] 按需分批精读指定或分页的 L3/L2/R/GAP/SURVEY 馆藏条目全文（精读研讨会帖文请调用 read_conference_posts）。",
+        input_schema=_schema(
+            {
+                "question_id": {"type": "string"},
+                "kind": {"type": "string", "enum": ["L3", "L2", "R", "GAP", "SURVEY"]},
+                "ids": {"type": "array", "items": {"type": "string"}, "default": []},
+                "offset": {"type": "integer", "default": 0},
+                "limit": {"type": "integer", "default": 6},
+            },
+            ["question_id", "kind"],
+        ),
+    ),
+    _spec(
+        name="publish_topic_survey",
+        roles="library_chronicler",
+        access="write",
+        concludes_turn=True,
+        description="[library_chronicler] 发布或迭代独立专题综述 [SURVEY-###]（支持按需专题 ON_DEMAND_TOPIC 与会后汇流 POST_CONFERENCE_SYNTHESIS；多篇并存互不覆盖，倡导 1500–8000 字）。",
+        input_schema=_schema(
+            {
+                "question_id": {"type": "string"},
+                "topic_slug": {"type": "string"},
+                "title": {"type": "string"},
+                "one_line_summary": {"type": "string"},
+                "body_md": {"type": "string"},
+                "cited_entry_ids": {"type": "array", "items": {"type": "string"}},
+                "survey_kind": {"type": "string", "enum": ["ON_DEMAND_TOPIC", "POST_CONFERENCE_SYNTHESIS"], "default": "POST_CONFERENCE_SYNTHESIS"},
+                "conference_id": {"type": ["string", "null"], "default": None},
+                "request_id": {"type": ["string", "null"], "default": None},
+                "trigger_reason": {"type": "string", "default": "RUN_TOPIC_SURVEY"},
+            },
+            ["question_id", "topic_slug", "title", "one_line_summary", "body_md", "cited_entry_ids"],
+        ),
+    ),
+    _spec(
+        name="export_stage3_final_delivery",
+        roles="library_chronicler",
+        access="write",
+        needs_workspace_root=True,
+        long_running=True,
+        concludes_turn=True,
+        description="[library_chronicler] 基于在役 CORE L3 汇编 Stage 3 终稿五件套（含饱和结题子题的已证范围与开放边界诚实说明）并冻结 verified_capsules/。",
+        input_schema=_schema(
+            {
+                "delivery_mode": {"type": "string"},
+                "formal_paper_md": {"type": "string"},
+                "selected_l3_ids_by_question": {
+                    "type": "object",
+                    "additionalProperties": {"type": "array", "items": {"type": "string"}},
+                },
+                "remaining_gaps_by_question": {
+                    "type": "object",
+                    "additionalProperties": {"type": "string"},
+                },
+                "reproduction_candidate_nodes": {"type": "array", "items": {"type": "string"}},
+            },
+            ["delivery_mode", "formal_paper_md", "selected_l3_ids_by_question", "remaining_gaps_by_question", "reproduction_candidate_nodes"],
+        ),
+    ),
+    # ========================================================================
+    # 4. conference_chair（4 个：极简三卡+帖目录、分批精读帖文、多焦点战略质询、共同体公报）
+    # ========================================================================
+    _spec(
+        name="get_conference_dossier",
+        roles="conference_chair",
+        access="read",
+        description="[算力小局] 拉取研讨会实时经营账本（原始课题目标、各学派配额与前沿队列、待决夜科学、未测外藏、在途盲审与饱和信号）、专题综述目录与全部发言索引。",
+        input_schema=_schema({"conference_id": {"type": "string"}}, ["conference_id"]),
+    ),
+    _spec(
+        name="read_conference_posts",
+        roles=("conference_chair", "explorer", "library_chronicler"),
+        access="read",
+        description="[海报会参会席 / 算力小局 / library_chronicler] 按 section（ALL|ACADEMIC|PORTFOLIO）、帖号列表或轮次分批无损精读研讨会发言全文。",
+        input_schema=_schema(
+            {
+                "conference_id": {"type": "string"},
+                "section": {"type": "string", "default": "ALL"},
+                "post_nos": {"type": "array", "items": {"type": "integer"}, "default": []},
+                "round_no": {"type": ["integer", "null"], "default": None},
+                "offset": {"type": "integer", "default": 0},
+                "limit": {"type": "integer", "default": 6},
+                "caller_node_id": {"type": "string", "default": ""},
+            },
+            ["conference_id"],
+        ),
+    ),
+    _spec(
+        name="moderate_conference_round",
+        roles="conference_chair",
+        access="write",
+        concludes_turn=True,
+        description="[兼容接口] 历史主持推进工具（现役双场无主席海报会由宿主状态机直接调度）。",
+        input_schema=_schema(
+            {
+                "conference_id": {"type": "string"},
+                "decision": {"type": "string"},
+                "target_node_ids": {"type": "array", "items": {"type": "string"}, "default": []},
+                "focus_md": {"type": "string", "default": ""},
+                "focus_topics": {
+                    "type": "array",
+                    "default": [],
+                    "items": _schema(
+                        {
+                            "topic_md": {"type": "string"},
+                            "target_node_ids": {"type": "array", "items": {"type": "string"}},
+                        },
+                        ["topic_md", "target_node_ids"],
+                    ),
+                },
+                "minutes_md": {"type": "string", "default": ""},
+            },
+            ["conference_id", "decision"],
+        ),
+    ),
+    _spec(
+        name="submit_conference_verdict",
+        roles="conference_chair",
+        access="write",
+        needs_workspace_root=True,
+        concludes_turn=True,
+        description="[算力决策官] 一次性签发《资助公报》并按四阶段原子执行结构化组合治理动作（调槽/休耕、开新树/合体、清理或转正前沿池与夜科学假说、管理悬赏与提请收敛；含 CONVERGE_SUBPROBLEM 时强制挂起等待人类终批）。",
+        input_schema=_schema(
+            {
+                "conference_id": {"type": "string"},
+                "actions": {"type": "array", "items": {"type": "object"}},
+                "rationale_md": {"type": "string"},
+                "communique_public_md": {"type": "string", "default": ""},
+                "tree_mandates": {
+                    "type": "object",
+                    "default": {},
+                    "additionalProperties": {"type": "string"},
+                },
+                "node_takeaways": {
+                    "type": "object",
+                    "default": {},
+                    "additionalProperties": {"type": "string"},
+                },
+                "human_review_notes_md": {"type": "string", "default": ""},
+                "ambiguous_spec_alert_md": {"type": "string", "default": ""},
+            },
+            ["conference_id", "actions", "rationale_md"],
+        ),
+    ),
+    # ========================================================================
+    # 5. 全院共享报修（1 个）+ works_engineer（6 个：纯粹科学仪器边界与运行期稳定性）
+    # ========================================================================
+    _spec(
+        name="submit_works_ticket",
+        roles=(
+            "explorer",
+            "lineage_companion",
+            "library_verifier",
+            "conference_chair",
+            "library_chronicler",
+            "external_surveyor",
+        ),
+        access="write",
+        description="[全院共享] 向科研仪器科提交科学评测/环境报修或 DISCRIMINATOR 判别实验工单（不接受文书排版或打包检查工单）。",
+        input_schema=_schema(
+            {
+                "question_id": {"type": "string", "default": "ALL"},
+                "ticket_type": {"type": "string", "enum": ["INSTRUMENT_ERROR", "PAIN_POINT", "DUPLICATE_TOOL", "EXPLOIT", "DISCRIMINATOR"]},
+                "description": {"type": "string"},
+                "instrument_id": {"type": ["string", "null"], "default": None},
+                "target_node_ids": {"type": "array", "items": {"type": "string"}, "default": []},
+            },
+            ["question_id", "ticket_type", "description"],
+        ),
+    ),
+    _spec(
+        name="get_works_engineering_queue",
+        roles="works_engineer",
+        access="read",
+        description="[works_engineer] 拉取工程队列轻量索引与仪器状态；传 ticket_id 可直查单张工单完整描述与关联快照路径。",
+        input_schema=_schema(
+            {
+                "question_id": {"type": "string", "default": "ALL"},
+                "ticket_id": {"type": "string", "default": ""},
+                "include_resolved": {"type": "boolean", "default": False},
+                "limit": {"type": "integer", "default": 20},
+            },
+            ["question_id"],
+        ),
+    ),
+    _spec(
+        name="register_question_instrument",
+        roles="works_engineer",
+        access="write",
+        needs_workspace_root=True,
+        long_running=True,
+        description="[works_engineer] 注册新科研工具或插件适配（默认 authority_level='RESEARCH_TOOL'；须交付 purpose_one_liner 与 usage_manual_md）。",
+        input_schema=_schema(
+            {
+                "question_id": {"type": "string"},
+                "instrument_id": {"type": "string"},
+                "instrument_role": {"type": "string", "default": ""},
+                "tool_kind": {"type": "string", "default": ""},
+                "adapter_type": {"type": "string", "default": "python_eval"},
+                "source_origin": {"type": "string", "default": "WORKS_BUILT"},
+                "authority_level": {"type": "string", "default": "RESEARCH_TOOL"},
+                "env_allowlist": {"type": "array", "items": {"type": "string"}, "default": []},
+                "instrument_rel_path": {"type": "string"},
+                "purpose_one_liner": {"type": "string"},
+                "usage_manual_md": {"type": "string"},
+                "calibration_suite_rel_path": {"type": ["string", "null"], "default": None},
+                "artifact_schema": {"type": "string", "default": "python_run"},
+                "plugin_protocol_version": {"type": "string", "default": "v3"},
+                "default_spec": {"type": ["object", "null"], "default": None},
+            },
+            ["question_id", "instrument_id", "instrument_rel_path", "purpose_one_liner", "usage_manual_md"],
+        ),
+    ),
+    _spec(
+        name="upgrade_instrument_with_calibration",
+        roles="works_engineer",
+        access="write",
+        needs_workspace_root=True,
+        long_running=True,
+        description="[works_engineer] 校准集 100% 通过后升版仪器（STAGE2_EVOLVE 下仅对健康 BENCHMARK_GATE 官方基准尺升版须绑定真实 INSTRUMENT_ERROR 或 EXPLOIT 工单，普通 RESEARCH_TOOL 可响应 PAIN_POINT 正常升版）。",
+        input_schema=_schema(
+            {
+                "question_id": {"type": "string"},
+                "instrument_id": {"type": "string"},
+                "new_instrument_rel_path": {"type": "string"},
+                "calibration_suite_rel_path": {"type": "string"},
+                "purpose_one_liner": {"type": "string", "default": ""},
+                "usage_manual_md": {"type": "string"},
+                "artifact_schema": {"type": ["string", "null"], "default": None},
+                "default_spec": {"type": ["object", "null"], "default": None},
+                "resolved_ticket_ids": {"type": "array", "items": {"type": "string"}, "default": []},
+                "upgrade_summary_md": {"type": "string", "default": ""},
+            },
+            ["question_id", "instrument_id", "new_instrument_rel_path", "calibration_suite_rel_path", "usage_manual_md"],
+        ),
+    ),
+    _spec(
+        name="recompute_stage_b_only",
+        roles="works_engineer",
+        access="write",
+        needs_workspace_root=True,
+        long_running=True,
+        description="[works_engineer] 读持久化 Stage A 产物按新版仪器诚实重评（保留旧收据，缺字段标 INCOMPATIBLE）。",
+        input_schema=_schema({"obs_id": {"type": "string"}, "question_id": {"type": "string"}}, ["obs_id", "question_id"]),
+    ),
+    _spec(
+        name="resolve_works_ticket",
+        roles="works_engineer",
+        access="write",
+        needs_workspace_root=True,
+        long_running=True,
+        description="[works_engineer] 显式结案工单；若为带 target_node_ids 的 DISCRIMINATOR 工单且传 instrument_id，自动对冻结快照直测生成客观对比报告。",
+        input_schema=_schema(
+            {
+                "ticket_id": {"type": "string"},
+                "resolution": {"type": "string"},
+                "resolution_note": {"type": "string"},
+                "instrument_id": {"type": ["string", "null"], "default": None},
+                "target_node_ids": {"type": "array", "items": {"type": "string"}, "default": []},
+            },
+            ["ticket_id", "resolution", "resolution_note"],
+        ),
+    ),
+)

@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "title": "长城科研共同体 (GreatWall V6-Up v0.4.0)",
+    "description": "面向长周期自主科学发现的 DSH 0.2.2-rc.5 外部编排插件：双向沙箱隔离、SQLite 单写者 46 窄工具内核、类 GitHub 节点微仓库、纯净三书架与四出口盲审、NGT 脉冲研讨会与 62% 夜科学漫游。"
+  },
+  "config": {
+    "corePythonRoot": "Python 内核根目录（可选）",
+    "pythonBin": "Python 可执行文件路径（可选）",
+    "dataDir": "数据持久化目录（可选）",
+    "requestTimeoutMs": "常规 RPC 超时（毫秒）",
+    "longToolTimeoutMs": "长耗时评测与导出超时（毫秒）",
+    "chiefAnchorHardCapChars": "总控置顶锚点卡字数上限（默认 2400）",
+    "maxEffectiveContextWindow": "单班岗有效上下文窗口上限（tokens，默认 360000）",
+    "contextHolidayPct": "夜科学停码漫游触发水位（0.42–0.72，默认 0.62）",
+    "contextHandoffPct": "HANDOFF_SEAL 清醒交班触发水位（0.65–0.92，默认 0.85）",
+    "defaultAgentOptions": "子会话默认模型配置（可选）"
+  }
+}

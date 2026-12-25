@@ -1,0 +1,162 @@
+{
+  "session_context_clock": {
+    "context_window_cap_tokens": 360000,
+    "clock_formula": "pressureTokens / min(360000, model_physical_window)",
+    "min_evals_before_reflection": 0,
+    "context_reflect_hint_pct": 0.37,
+    "context_holiday_pct": 0.62,
+    "context_handoff_pct": 0.85,
+    "allow_early_voluntary_handoff": false,
+    "reflection_sequential_turn_boundary": true,
+    "reflection_max_turns": 3,
+    "reflection_max_chars_per_turn_soft": 1500,
+    "reflection_max_chars_per_turn": 4000,
+    "handoff_explorer_final_summary_turn": true,
+    "max_handoff_chars": 16000,
+    "spawn_guidance_soft_chars": 600,
+    "spawn_guidance_hard_chars": 2400,
+    "max_spawn_guidance_chars": 2400,
+    "max_about_soft_chars": 160,
+    "max_about_chars": 600,
+    "max_headline_soft_chars": 80,
+    "max_headline_chars": 240,
+    "max_readme_soft_chars": 3000,
+    "max_readme_chars": 12000,
+    "holiday_bet_field_soft_chars": 600,
+    "holiday_bet_field_hard_chars": 2000,
+    "max_topic_survey_soft_chars": 8000,
+    "max_topic_survey_chars": 24000,
+    "max_archive_map_soft_chars": 8000,
+    "max_archive_map_chars": 24000,
+    "revision_request_item_soft_chars": 300,
+    "revision_request_item_hard_chars": 1000,
+    "conference_post_soft_chars": 4000,
+    "conference_post_hard_chars": 12000
+  },
+  "orchestration_and_eval": {
+    "version": "0.5.0-alpha.4",
+    "require_explicit_model_binding": true,
+    "role_model_overrides": {},
+    "model_routing": {
+      "enabled": false,
+      "default_strategy": "FIXED_BY_ROLE",
+      "model_pool": [
+        {
+          "id": "dsf",
+          "provider": "deepseek-thesis",
+          "model": "deepseek-v4.1-flash",
+          "physical_window": 1000000,
+          "reasoning_effort": "high",
+          "weight": 0.65,
+          "tags": ["fast", "long_context", "explorer"],
+          "enabled": true
+        },
+        {
+          "id": "step5",
+          "provider": "stepfun-thesis",
+          "model": "step-5",
+          "physical_window": 256000,
+          "reasoning_effort": "medium",
+          "weight": 0.35,
+          "tags": ["reasoning", "verifier", "chair"],
+          "enabled": true
+        }
+      ],
+      "role_policies": {
+        "explorer": {
+          "strategy": "WEIGHTED_RANDOM",
+          "pool_ids": ["dsf", "step5"],
+          "weights": { "dsf": 0.65, "step5": 0.35 },
+          "conditions": {
+            "avoid_parent_model": false,
+            "avoid_active_family_siblings": true
+          }
+        },
+        "lineage_companion": {
+          "strategy": "CONDITIONAL_HETEROGENEOUS",
+          "pool_ids": ["dsf", "step5"],
+          "conditions": {
+            "anti_homophily_with_explorer": true
+          }
+        },
+        "library_verifier": {
+          "strategy": "CONDITIONAL_HETEROGENEOUS",
+          "pool_ids": ["step5", "dsf"],
+          "conditions": {
+            "avoid_author_model": true
+          }
+        },
+        "conference_chair": {
+          "strategy": "FIXED",
+          "model_id": "step5"
+        },
+        "library_chronicler": {
+          "strategy": "FIXED",
+          "model_id": "step5"
+        }
+      },
+      "window_safety": {
+        "min_handoff_reserve_tokens": 16000,
+        "default_cap_tokens": 360000
+      }
+    },
+    "stage1_always_verify_initial_instruments": true,
+    "governance_item_circuit_breaker_max_stalled_runs": 2,
+    "versioned_spec_revision_binding": true,
+    "stateless_event_driven_governance_roles": true,
+    "companion_resume_by_deterministic_session_id": true,
+    "companion_forbid_cross_generation_persistence": true,
+    "allowed_role_presets": [
+      "gw_chief",
+      "works_engineer",
+      "explorer",
+      "lineage_companion",
+      "external_surveyor",
+      "library_chronicler",
+      "library_verifier",
+      "conference_chair"
+    ],
+    "default_autonomy_mode": "AUTOPILOT",
+    "human_priority_reserved_slots": 1,
+    "max_revise_per_family": 1,
+    "chief_anchor_min_chars": 400,
+    "chief_anchor_per_question_chars": 100,
+    "chief_anchor_max_chars": 1200,
+    "branch_growth_protection_generations": 1,
+    "wave_conference_mode": "dual_poster_council",
+    "wave_conference_branch_multiplier": 2,
+    "wave_conference_min_completed_nodes": 2,
+    "wave_conference_trigger_nodes": null,
+    "wave_conference_advisor_count": 2,
+    "wave_conference_portfolio_advisor_count": 2,
+    "wave_conference_r1_advisor_timeout_sec": 900,
+    "wave_conference_discussion_rounds": 3,
+    "wave_section_max_rounds": 10,
+    "wave_companion_context_guard_pct": 0.78,
+    "transient_retry_delays_sec": [15, 30, 60],
+    "verifier_isolated_execution_sandbox": true,
+    "mount_public_inputs_readonly_into_sandboxes": true,
+    "forbid_process_markdown_files_on_disk": true,
+    "handoff_single_writer_role": "lineage_companion",
+    "external_r_open_from_0pct": true,
+    "unlock_internal_l2_l3_immediately_on_37pct_reflection": true,
+    "min_initial_method_families_per_question": 0,
+    "family_concentration_min_branches_in_family": 2,
+    "family_concentration_share_threshold": 0.50,
+    "family_concentration_allow_high_yield_exemption": false,
+    "max_concurrent_workers": 6,
+    "max_concurrent_workers_hard_cap": 10,
+    "question_fair_slot_scheduling": true,
+    "default_declared_ref_edge_type": "MOTIVATING_REF",
+    "unattended_ambiguous_spec_policy": "CONTINUE_BASELINE_WITH_RED_ALERT",
+    "max_revise_rounds_before_l2": 2,
+    "level2_max_inplace_repairs": 3,
+    "engineering_errors_skip_central_library": true,
+    "instrument_tiers": ["probe", "official", "heavy"],
+    "heavy_async_queue_optional_advanced": true,
+    "instrument_status_enum": ["OK", "CANDIDATE_ERROR", "INSTRUMENT_ERROR", "INFRA_ERROR"],
+    "instrument_unhealthy_consecutive_error_threshold": 3,
+    "rqgm_upgrade_policy": "CALIBRATION_SUITE_REGRESSION",
+    "cdc_closure_modes": ["FULL", "PARTIAL_ON_BUDGET", "PARTIAL_ON_HUMAN_STOP"]
+  }
+}
