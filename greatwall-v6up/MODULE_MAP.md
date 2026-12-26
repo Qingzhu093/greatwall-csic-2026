@@ -48,6 +48,7 @@
 ```powershell
 # 1. Python 全量回归（含架构契约、36 项缺陷合规套件、P1/P2/P3 与双场海报会热迁移）
 pwsh -NoProfile -Command "python -m unittest discover -s tests -p 'test_*.py'"
+# 完整回归需要 pip install sympy，未安装时 2 项会自动跳过
 
 # 2. 多 Harness 本机只读健康体检与无 DSH 守护进程启动
 pwsh -NoProfile -Command "python -m core_python.daemon.cli doctor"
