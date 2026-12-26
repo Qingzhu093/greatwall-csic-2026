@@ -1017,6 +1017,9 @@ class ExplorerLifecycleRunner:
                                     errors="replace",
                                     timeout=5,
                                 )
+                                if gp.returncode != 0:
+                                    # 查不出有没有改动时不打扰模型，与下方异常分支一致
+                                    has_worktree_edit = True
                                 for gl in (gp.stdout or "").splitlines():
                                     fname = gl[3:].strip().replace("\\", "/")
                                     if fname and fname != "REVISION_TASK.md" and not fname.startswith(".greatwall_trace"):
