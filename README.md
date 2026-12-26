@@ -14,7 +14,7 @@
 ---
 
 > ⚠️ **坦诚的前置说明**  
-> GreatWall Agent 仍处于持续长程实战与快速演进阶段。历经多轮真实压测与净室重构，当前 `v0.5.0-alpha.4` 已具备宿主无关的单写者状态内核、零 DSH 依赖的纯 Python 无头编排守护进程（`core_python/daemon/` + `LocalControlApiServer` + `gw mcp-chief` 标准 stdio MCP 入口）、Per-Session 动态 HTTP/SSE MCP 网关与按厂商物理分家的四家防腐原生协议驱动栈（统一 7 方法契约 `HarnessSessionDriver` × 唯一视图真相源 `RoleViewSpec` × 唯一 420s 流式静止看门狗）、Phase 0 开放科学工具生态（支持标准外部 stdio/HTTP AI4Science MCP 自动落库 `FACT_LOG` 认知边，内置只读 `SymPy` MCP 样板）、全仓 4 层提示词「朴素科研品味 × 物理环境工具」物理二分重铸、双场无主席海报研讨与三席算力制衡、无损热迁移与跨层自动化回归护航（全仓单文件 `< 900` 行红线、**Python 109 项 + Node 95 项全套回归**、`gw doctor` 自检），并已完成 **脱离 DSH 的御三家（Antigravity G3 × OpenCode V2 × Codex）中杯闭环实证与 R1 11.5 小时四模型跨平台通宵实验**（完整结构展示与问题复盘见 [`v0.5.0` R1 多模型跨平台实验报告（PDF）](./docs/reports/v0.5.0_r1/GreatWall_v050_R1_Empirical_Report.pdf)）。  
+> GreatWall Agent 仍处于持续长程实战与快速演进阶段。历经多轮真实压测与净室重构，当前 `v0.5.0-alpha.4` 已具备宿主无关的单写者状态内核、零 DSH 依赖的纯 Python 无头编排守护进程（`core_python/daemon/` + `LocalControlApiServer` + `gw mcp-chief` 标准 stdio MCP 入口）、Per-Session 动态 HTTP/SSE MCP 网关与按厂商物理分家的四家防腐原生协议驱动栈（统一 7 方法契约 `HarnessSessionDriver` × 唯一视图真相源 `RoleViewSpec` × 唯一 420s 流式静止看门狗）、Phase 0 开放科学工具生态（支持标准外部 stdio/HTTP AI4Science MCP 自动落库 `FACT_LOG` 认知边，内置只读 `SymPy` MCP 样板）、全仓 4 层提示词「朴素科研品味 × 物理环境工具」物理二分重铸、双场无主席海报研讨与三席算力制衡、无损热迁移与跨层自动化回归护航（内核新文件单文件 `< 900` 行，6 个历史文件列入豁免表、只减不增；**Python 111 项 + Node 95 项全套回归**、`gw doctor` 自检），并已完成 **脱离 DSH 的御三家（Antigravity G3 × OpenCode V2 × Codex）中杯闭环实证与 R1 11.5 小时四模型跨平台通宵实验**（完整结构展示与问题复盘见 [`v0.5.0` R1 多模型跨平台实验报告（PDF）](./docs/reports/v0.5.0_r1/GreatWall_v050_R1_Empirical_Report.pdf)）。  
 > 同时我们保持清醒克制：跨平台实机全链路认证严格按两档诚实标定——**Tier-1（已真机跨宿主深水全链路认证）**为 **DeepSeek Harness (`DSH`)**、**Antigravity G3 (`agy 1.5.30` 官方 `agy acp` + 官方 6 钩子)**、**OpenCode V2 (`opencode 2.5.1` 专属 `opencode serve` REST/SSE + 跨进程原生 Fork)** 与 **Codex (`codex-cli 0.177.4` 全院单常驻 `codex app-server` + OS 级只读沙箱/AST 纯读校验 + 跨重启原生 `thread/fork` 与归档线程自愈)**；**Tier-2（协议落地与 M-18 显式 `ANTHROPIC_API_KEY` 防封强阻断就绪，待持有效 API Key 协作者实机长跑认证）**为 **Claude (`adapters/claude/`)**。整套多智能体科研制度在等算力预算下相对单智能体基线的净收益仍需更多跨学科长程对照实验；隔离执行目前仍属面向个人开源控制台的轻沙箱与 OS 级只读隔离；而无客观标量分数的开放科学探索本身，依然存在尚未解决的梯度缺失难题。  
 > 我们以 **Apache 2.0 + DCO** 完全开源，希望把前沿自主科研方向的核心思路整合成一座透明、稳健、可拆改的开放实验基座。
 
@@ -68,7 +68,7 @@ flowchart LR
 | **[`ARCHITECTURE.md`](./ARCHITECTURE.md)** | **`v0.5.0` 系统架构白皮书（推荐首读）**：设计哲学与开源初心、双模与多 Harness 协议边界、角色物理分权与四大核心工程自然语言深度拆解 |
 | **[`ROADMAP.md`](./ROADMAP.md)** | **问题清账本与开放研究议题（`v0.5.0`）**：`v0.1 → v0.5.0` 完整演进清账、P0–P3 优先级、独立 Python Daemon、多宿主真机认证、容器强隔离与等预算对照实验规划 |
 | **[`docs/agent_kb_v0_3/`](./docs/agent_kb_v0_3/README.md)** | **四大子系统零前提权威白皮书与精确 SQLite DDL**：完整状态机、数据表结构、热迁移契约与 42 工具规范 |
-| **[`greatwall-v6up/MODULE_MAP.md`](./greatwall-v6up/MODULE_MAP.md)** | **`v0.5.0` 一页源码模块地图**：代码目录边界、单文件 `< 900` 行红线与全栈一键验收命令 |
+| **[`greatwall-v6up/MODULE_MAP.md`](./greatwall-v6up/MODULE_MAP.md)** | **`v0.5.0` 一页源码模块地图**：代码目录边界、单文件 `< 900` 行红线（6 个历史文件豁免）与全栈一键验收命令 |
 | **[`docs/dsh_development_handbook.md`](./docs/dsh_development_handbook.md)** | **DSH 插件开发手册**：Cordis Bundle、Preset、Schema、会话托管与 Windows 排坑规范 |
 | **[`docs/paper_study/README.md`](./docs/paper_study/README.md)** | **前沿文献深度研读库**：影响本项目设计的 37+ 篇自主科研论文与工程报告中文研读笔记 |
 | **[`docs/archive/README.md`](./docs/archive/README.md)** | **历史演进与设计归档总馆**：开源后发布时间线与早期手稿/审计归档 |
@@ -149,7 +149,7 @@ greatwall-agent/
 ├── REFERENCES.md                   # 学术论文、工程报告与开源生态完整溯源
 ├── CONTRIBUTING.md                 # 贡献指南与 DCO 1.1 签署规约
 ├── LICENSE & NOTICE                # Apache License 2.0 协议正文与第三方归属声明
-├── greatwall-v6up/                 # v0.5.0 核心可运行源码（全仓单文件严格 < 900 行）
+├── greatwall-v6up/                 # v0.5.0 核心可运行源码（内核新文件 < 900 行，6 个历史文件列入豁免表）
 │   ├── MODULE_MAP.md               # 源码模块边界、工程红线与验收命令
 │   ├── core_python/                # 宿主无关 Python 单写者内核（34 纯净表 + 2 视图、Per-Session 动态 MCP 网关、四家原生驱动运行时、Phase 0 开放生态与内置 SymPy 插件、8 类标准角色 × 42 窄工具）
 │   ├── dsh_plugin/                 # DSH Cordis 插件（8 套 Preset、runtime_port.js、sessions/、host/、orchestrator/、client_src/）

@@ -10,7 +10,7 @@
 > 1. **并发一致性**：并发纯只读（`open_ro_connection` + `ro_consistent_tx`）+ 锁外单次独立拷贝微仓库快照（废除同卷硬链接与本地克隆只读锁，远端原件不可变 × 本地副本可写）+ 严格进程级单写者短锁记总账（`_SINGLE_WRITER_LOCK` + `rw_immediate_tx`）+ 持久化事务 Outbox (`runtime_effects`) 异步驱动治理角色；
 > 2. **双模运行底座**：同一套 Python 内核既通过 `stdio JSON-RPC 2.0` 服务 DSH 插件，也通过 Per-Session 动态 HTTP/SSE MCP 网关（`session_mcp_gateway.py`）+ 唯一 `RoleViewSpec` 视图真相源 + 按厂商物理分家的防腐驱动栈（`core_python/runtime/adapters/`）+ 纯 Python 无头编排守护进程（`core_python/daemon/`）原生驾驭外部编程智能体，且共享完全一致的 SQLite WAL 与只读控制面视图；
 > 3. **JSON 严进 × Markdown 雅出**：写操作一律经强 Schema JSON 落 SQLite；模型全景阅读视图（`pull_lineage(tree)`、`get_library_overview`、`chief_read("question/<Q>/dashboard")`）由 Python 实时编译为纯净高信噪比 Markdown；
-> 4. **模块化红线**：核心内核 `.py` / `.js` 源码单文件严格 **`< 900` 行**（由 `tests/test_architecture_contracts.py` 强制门禁）。
+> 4. **模块化红线**：核心内核 `.py` / `.js` 新文件单文件严格 **`< 900` 行**；`daemon/` 与 `runtime/` 下 6 个历史文件列入豁免表 `LEGACY_OVER_900`，只减不增（由 `tests/test_architecture_contracts.py` 强制门禁）。
 
 | 路径 | 职责 | 禁止放入 / 边界红线 |
 | --- | --- | --- |

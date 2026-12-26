@@ -24,6 +24,16 @@ from core_python.mcp_server import greatwall_core_mcp as mcp
 from core_python.mcp_server import tool_registry as registry
 
 
+# 历史超线文件豁免表：路径 -> 行数上限。上限只减不增，不要往表里加新文件。
+LEGACY_OVER_900 = {
+    "core_python/daemon/explorer_runner.py": 1265,
+    "core_python/runtime/adapters/codex/driver.py": 1084,
+    "core_python/runtime/adapters/opencode/driver.py": 1046,
+    "core_python/daemon/conference_runner.py": 982,
+    "core_python/runtime/adapters/antigravity/acp_transport.py": 966,
+    "core_python/daemon/loop.py": 917,
+}
+
 def _load_node_contract_snapshot() -> dict:
     """直接导入 Node ESM 模块导出静态契约常量，避免手工正则解析漂移。"""
     plugin_dir = ROOT_DIR / "dsh_plugin"
@@ -170,9 +180,23 @@ class TestArchitectureContracts(unittest.TestCase):
             *sorted((mcp_dir / "control_plane").glob("*.py")),
             *(sorted(eval_dir.glob("*.py")) if eval_dir.is_dir() else []),
             *(sorted(db_dir.glob("*.py")) if db_dir.is_dir() else []),
+            *(
+                p
+                for sub in ("daemon", "runtime")
+                for p in sorted((ROOT_DIR / "core_python" / sub).rglob("*.py"))
+                if "__pycache__" not in p.parts
+            ),
         ]
         for py_file in py_targets:
             line_count = len(py_file.read_text(encoding="utf-8").splitlines())
+            legacy_cap = LEGACY_OVER_900.get(py_file.relative_to(ROOT_DIR).as_posix())
+            if legacy_cap is not None:
+                self.assertLessEqual(
+                    line_count,
+                    legacy_cap,
+                    f"历史超线文件只减不增: {py_file.relative_to(ROOT_DIR)} ({line_count} 行，上限 {legacy_cap} 行)",
+                )
+                continue
             self.assertLess(
                 line_count,
                 900,
