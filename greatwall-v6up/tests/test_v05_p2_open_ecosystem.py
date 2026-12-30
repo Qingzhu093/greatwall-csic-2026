@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -98,6 +99,7 @@ class TestV05P2OpenEcosystem(unittest.TestCase):
             self.assertIn("sympy_solve", exp_g["allowed_mcp_tools"])
             self.assertIn("sympy-symbolic-math", exp_g["allowed_skill_names"])
 
+    @unittest.skipUnless(importlib.util.find_spec("sympy") is not None, "需要 sympy：pip install sympy")
     def test_2_real_sympy_mcp_end_to_end_discovery_call_and_audit(self) -> None:
         # 直接通过 StdioMcpClient 走真实 NDJSON 握手与调用 SymPy MCP Server
         with StdioMcpClient([sys.executable, str(SYMPY_SERVER_PATH)], timeout_sec=20.0) as client:

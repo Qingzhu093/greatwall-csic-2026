@@ -20,6 +20,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -411,6 +413,10 @@ class TestV05DriverAndSoulConformance(unittest.TestCase):
             ws = Path(td)
             wt = ws / "worktrees" / "n_rev"
             wt.mkdir(parents=True)
+            # 真实退修工作树：git 仓库且已有论文改动，因此不触发零改码纠偏
+            subprocess.run(["git", "init", "-q"], cwd=str(wt), check=True, capture_output=True)
+            (wt / "papers" / "x").mkdir(parents=True)
+            (wt / "papers" / "x" / "paper.md").write_text("# 已修订\n", encoding="utf-8")
             gw = SessionMcpGateway()
             gw.register_session_from_view(session_id="gw-exp-n_rev", workspace_root=str(ws), view=resolve_role_view("reviser"), node_id="n_rev")
             events_order: list[str] = []
@@ -468,6 +474,70 @@ class TestV05DriverAndSoulConformance(unittest.TestCase):
             with patch.object(runner, "_open_companion_session", side_effect=RuntimeError("REACHED_PRESPAWN")):
                 with self.assertRaisesRegex(RuntimeError, "REACHED_PRESPAWN"):
                     runner.run_pre_spawn_briefing({"node_id": "n_syn", "branch_id": "b_syn", "branch_kind": "SYNTHESIS", "parent_node_id": ""})
+
+    def _run_revise_slot(self, ws: Path, wt: Path) -> list[str]:
+        """跑一次退修短槽，返回每轮 run_turn 收到的提示词；备足多余轮次，多跑会体现在轮数上而不是 StopIteration。"""
+        gw = SessionMcpGateway()
+        gw.register_session_from_view(session_id="gw-exp-n_rev", workspace_root=str(ws), view=resolve_role_view("reviser"), node_id="n_rev")
+        router = MagicMock()
+        exp_drv = MagicMock()
+        exp_handle = SessionHandle("gw-exp-n_rev", "codex", "t1", "m", str(wt), "explorer")
+        router.get_resumable_ref.return_value = None
+        router.open_role_session.return_value = (exp_drv, exp_handle, {"url": "http://127.0.0.1:1/mcp"})
+        exp_drv.run_turn.side_effect = [
+            UnifiedTurnResult("gw-exp-n_rev", True, f"第 {i} 轮", "end_turn", usage=UsageSnapshot(context_used_tokens=1000))
+            for i in range(1, 7)
+        ]
+        runner = ExplorerLifecycleRunner(
+            workspace_root=ws,
+            router=router,
+            gateway=gw,
+            cooldowns=ProviderCooldownManager(),
+            live_registry=LiveExplorerRegistry(),
+            owner_id="owner-1",
+            slot_cap=4,
+        )
+
+        def _fake_cp(method: str, _params: dict[str, Any]) -> dict[str, Any]:
+            if method == "control_plane/operator_slot_admit":
+                return {"ok": True, "data": {"admitted": True}}
+            if method == "control_plane/operator_slot_release":
+                return {"ok": True, "data": {"pending_quiescence": True}}
+            return {"ok": True, "data": {}}
+
+        with patch.object(runner, "_cp", side_effect=_fake_cp), patch.object(
+            runner, "run_handoff_with_companion", return_value={"ok": True, "sealed": True}
+        ), patch("core_python.daemon.explorer_runner.create_hidden_git_snapshot"):
+            out = runner.run_explorer_node(
+                {"node_id": "n_rev", "question_id": "Q1", "is_revise_leaf": 1, "revision_mode": "FIX", "worktree_abs_path": str(wt)},
+                stop_event=threading.Event(),
+            )
+        self.assertTrue(out["ok"])
+        return [str(call.args[1]) for call in exp_drv.run_turn.call_args_list]
+
+    def test_07b_revise_zero_edit_nudges_exactly_once(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            wt = ws / "worktrees" / "n_rev"
+            wt.mkdir(parents=True)
+            subprocess.run(["git", "init", "-q"], cwd=str(wt), check=True, capture_output=True)
+            (wt / "REVISION_TASK.md").write_text("# 退修任务\n", encoding="utf-8")
+            prompts = self._run_revise_slot(ws, wt)
+        # 首轮 + 纠偏 1 轮 + 交班 1 轮；纠偏后仍零改码也不再纠偏第二次
+        self.assertEqual(len(prompts), 3)
+        self.assertEqual(["目前尚未改动" in p for p in prompts], [False, True, False])
+
+    def test_07c_revise_non_git_worktree_is_treated_as_edited(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td).resolve()
+            wt = ws / "worktrees" / "n_rev"
+            wt.mkdir(parents=True)
+            # 防止临时目录恰好位于某个外层 git 仓库内
+            with patch.dict(os.environ, {"GIT_CEILING_DIRECTORIES": str(ws)}):
+                prompts = self._run_revise_slot(ws, wt)
+        # git status 返回非零、无法判断时按“有改动”处理：首轮 + 交班 1 轮，不纠偏
+        self.assertEqual(len(prompts), 2)
+        self.assertFalse(any("目前尚未改动" in p for p in prompts))
 
     def test_08_macro_conference_prompts_cold_start_strict_signals_and_parallel_council(self) -> None:
         # 清 #7, #8, #9, #10, #11, #12, #32, #33, #35

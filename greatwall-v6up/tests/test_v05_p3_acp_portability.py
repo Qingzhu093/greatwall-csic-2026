@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -74,6 +75,7 @@ def _post_json(url: str, payload: dict) -> tuple[int, dict]:
 
 
 class TestV05P3AcpPortability(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("sympy") is not None, "需要 sympy：pip install sympy")
     def test_1_session_mcp_gateway_auth_isolation_dynamic_mount_and_stdio_bridge(self) -> None:
         with tempfile.TemporaryDirectory(prefix="gw_p3_gw_") as td:
             ws = Path(td) / "ws"
